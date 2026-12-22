@@ -1,0 +1,23 @@
+# Laboratorio B: se añaden los parámetros de autoincremento.
+# Uso: docker compose -f compose.yaml -f compose.master-master.yaml up -d
+services:
+  mysql-a:
+    command:
+      - --server-id=1
+      - --log-bin=mysql-bin
+      - --binlog-format=ROW
+      - --gtid-mode=ON
+      - --enforce-gtid-consistency=ON
+      - --log-replica-updates=ON
+      - --auto-increment-increment=2
+      - --auto-increment-offset=1
+  mysql-b:
+    command:
+      - --server-id=2
+      - --log-bin=mysql-bin
+      - --binlog-format=ROW
+      - --gtid-mode=ON
+      - --enforce-gtid-consistency=ON
+      - --log-replica-updates=ON
+      - --auto-increment-increment=2
+      - --auto-increment-offset=2

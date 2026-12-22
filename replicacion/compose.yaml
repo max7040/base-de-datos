@@ -1,0 +1,55 @@
+# Dos instancias MySQL 8.4 para la práctica de replicación.
+# Se usan IPs fijas (equivalentes a 10.0.0.10 y 10.0.0.11 de la guía)
+# y la configuración de [mysqld] se pasa como parámetros del servidor.
+services:
+  mysql-a:
+    image: mysql:8.4
+    container_name: mysql-a
+    hostname: mysql-a
+    environment:
+      MYSQL_ROOT_PASSWORD: ClaveLab123!
+    ports:
+      - "3316:3306"          # desde Windows: localhost:3316
+    volumes:
+      - datos-a:/var/lib/mysql
+    networks:
+      red-replica:
+        ipv4_address: 172.30.0.10
+    command:
+      - --server-id=1
+      - --log-bin=mysql-bin
+      - --binlog-format=ROW
+      - --gtid-mode=ON
+      - --enforce-gtid-consistency=ON
+      - --log-replica-updates=ON
+
+  mysql-b:
+    image: mysql:8.4
+    container_name: mysql-b
+    hostname: mysql-b
+    environment:
+      MYSQL_ROOT_PASSWORD: ClaveLab123!
+    ports:
+      - "3317:3306"          # desde Windows: localhost:3317
+    volumes:
+      - datos-b:/var/lib/mysql
+    networks:
+      red-replica:
+        ipv4_address: 172.30.0.11
+    command:
+      - --server-id=2
+      - --log-bin=mysql-bin
+      - --binlog-format=ROW
+      - --gtid-mode=ON
+      - --enforce-gtid-consistency=ON
+      - --log-replica-updates=ON
+
+networks:
+  red-replica:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  datos-a:
+  datos-b:
